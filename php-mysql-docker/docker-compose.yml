@@ -1,0 +1,37 @@
+services:
+  web:
+    # Usa o Dockerfile no diretório atual para adicionar as extensões PHP
+    build: .             
+    container_name: php_app
+    # Porta do container PHP mapeada para a porta 80 da sua máquina
+    ports:
+      - "80:80"          
+    # Monta o código da aplicação (pasta src) no diretório web do Apache
+    volumes:
+      - ./src:/var/www/html  
+    # Garante que o MySQL inicie antes do PHP
+    depends_on:
+      - db               
+
+  db:
+    image: mysql:8.0     # Imagem oficial do MySQL
+    container_name: mysql_db
+    # Variáveis de Ambiente do MySQL
+    environment:
+      MYSQL_ROOT_PASSWORD: root_password
+      MYSQL_DATABASE: db_usuarios
+      MYSQL_USER: user_app
+      MYSQL_PASSWORD: user_password
+    # Mapeamento de Portas CORRIGIDO:
+    # Mapeia a porta 3307 da sua máquina para a porta 3306 interna do container.
+    # Isso resolve o conflito da porta 3306 que estava ocupada na sua máquina.
+    ports:
+      - "3307:3306" 
+    volumes:
+      # Persistência de dados: armazena dados em um volume nomeado
+      - db_data:/var/lib/mysql
+      # Script inicial: Executa setup.sql na primeira inicialização
+      - ./src/setup.sql:/docker-entrypoint-initdb.d/setup.sql
+
+volumes:
+  db_data:
